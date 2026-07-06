@@ -2,7 +2,7 @@ const { useState, useEffect, useCallback } = React;
 
 const API_BASE = window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')
   ? window.location.origin
-  : (localStorage.getItem('ats_api_url') || '');
+  : (localStorage.getItem('ats_api_url') || '/api');
 
 const COLORS = { green: '#22C55E', blue: '#3B82F6', yellow: '#F59E0B', red: '#EF4444' };
 
