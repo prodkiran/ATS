@@ -1,0 +1,150 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Cloud-based ATS Resume Analyzer — serverless pipeline
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: python3.12
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Parameters:
+  Stage:
+    Type: String
+    Default: prod
+
+Resources:
+  ResumeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireUploads
+            Status: Enabled
+            Prefix: uploads/
+            ExpirationInDays: 30
+
+  ResultsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: analysis_id
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: N
+      KeySchema:
+        - AttributeName: analysis_id
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+
+  SharedLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: ats-shared-layer
+      Description: Scoring engine and resume parsing
+      ContentUri: backend/layer/
+      CompatibleRuntimes:
+        - python3.12
+    Metadata:
+      BuildMethod: python3.12
+
+  UploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ats-upload-${Stage}
+      Handler: app.handler
+      CodeUri: backend/upload/
+      Layers:
+        - !Ref SharedLayer
+      Environment:
+        Variables:
+          RESUME_BUCKET: !Ref ResumeBucket
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref ResumeBucket
+      Events:
+        UploadApi:
+          Type: Api
+          Properties:
+            Path: /upload
+            Method: POST
+            RestApiId: !Ref AtsApi
+
+  AnalyzeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ats-analyze-${Stage}
+      Handler: app.handler
+      CodeUri: backend/analyze/
+      MemorySize: 512
+      Layers:
+        - !Ref SharedLayer
+      Environment:
+        Variables:
+          RESUME_BUCKET: !Ref ResumeBucket
+          RESULTS_TABLE: !Ref ResultsTable
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ResumeBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ResultsTable
+      Events:
+        AnalyzeApi:
+          Type: Api
+          Properties:
+            Path: /analyze
+            Method: POST
+            RestApiId: !Ref AtsApi
+
+  HistoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ats-history-${Stage}
+      Handler: app.handler
+      CodeUri: backend/history/
+      Environment:
+        Variables:
+          RESULTS_TABLE: !Ref ResultsTable
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ResultsTable
+      Events:
+        HistoryApi:
+          Type: Api
+          Properties:
+            Path: /history
+            Method: GET
+            RestApiId: !Ref AtsApi
+
+  AtsApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref Stage
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub https://${AtsApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}
+  ResumeBucketName:
+    Description: S3 bucket for resume uploads
+    Value: !Ref ResumeBucket
+  ResultsTableName:
+    Description: DynamoDB table for analysis results
+    Value: !Ref ResultsTable

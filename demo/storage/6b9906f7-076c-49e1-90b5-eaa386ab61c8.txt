@@ -1,0 +1,11 @@
+Jane Smith
+jane.smith@email.com | (555) 987-6543 | linkedin.com/in/janesmith
+
+EXPERIENCE
+Software Engineer — CloudCo (2020–Present)
+• Built AWS Lambda functions and API Gateway endpoints
+• Managed DynamoDB and S3 for serverless applications
+• Deployed with Docker, Kubernetes, and Terraform
+
+SKILLS
+Python, AWS, Lambda, DynamoDB, S3, Docker, Kubernetes, React, Git

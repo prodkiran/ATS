@@ -1,0 +1,129 @@
+/* ─── Custom Cursor ─── */
+@media (pointer: fine) {
+  body.custom-cursor,
+  body.custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+.cursor-dot,
+.cursor-ring,
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+body.custom-cursor .cursor-dot,
+body.custom-cursor .cursor-ring,
+body.custom-cursor .cursor-glow {
+  opacity: 1;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  box-shadow: 0 0 10px rgba(248, 250, 252, 0.8);
+  z-index: 99999;
+}
+
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(59, 130, 246, 0.65);
+  background: rgba(59, 130, 246, 0.06);
+  backdrop-filter: blur(2px);
+  transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              height 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              margin 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.25s ease,
+              background 0.25s ease,
+              box-shadow 0.25s ease;
+  z-index: 99998;
+}
+
+.cursor-glow {
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+  z-index: 99997;
+  transition: width 0.4s ease, height 0.4s ease, margin 0.4s ease, background 0.3s ease;
+}
+
+/* Hover — interactive elements */
+body.custom-cursor.cursor-hover .cursor-ring {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-color: rgba(139, 92, 246, 0.8);
+  background: rgba(139, 92, 246, 0.1);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.35), inset 0 0 12px rgba(139, 92, 246, 0.1);
+}
+
+body.custom-cursor.cursor-hover .cursor-dot {
+  transform: scale(0.5);
+  background: #A78BFA;
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.9);
+}
+
+body.custom-cursor.cursor-hover .cursor-glow {
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+}
+
+/* Click pulse */
+body.custom-cursor.cursor-click .cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-color: rgba(59, 130, 246, 1);
+  background: rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+}
+
+body.custom-cursor.cursor-click .cursor-dot {
+  transform: scale(1.6);
+}
+
+/* Text selection / input focus */
+body.custom-cursor.cursor-text .cursor-ring {
+  width: 4px;
+  height: 28px;
+  margin: -14px 0 0 -2px;
+  border-radius: 2px;
+  border-color: rgba(59, 130, 246, 0.9);
+  background: rgba(59, 130, 246, 0.15);
+}
+
+body.custom-cursor.cursor-text .cursor-dot {
+  opacity: 0;
+}
+
+body.custom-cursor.cursor-hidden .cursor-dot,
+body.custom-cursor.cursor-hidden .cursor-ring,
+body.custom-cursor.cursor-hidden .cursor-glow {
+  opacity: 0;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .cursor-dot, .cursor-ring, .cursor-glow { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-dot, .cursor-ring, .cursor-glow { display: none !important; }
+  body.custom-cursor, body.custom-cursor * { cursor: auto !important; }
+}
